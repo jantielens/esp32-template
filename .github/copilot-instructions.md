@@ -30,10 +30,13 @@ All scripts use absolute paths via `SCRIPT_DIR` resolution - they work from any 
 ## Project-Specific Conventions
 
 ### Script Design Pattern
-- All scripts use `SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"` for path resolution
-- Auto-detect serial ports: check `/dev/ttyUSB0` first, fallback to `/dev/ttyACM0`
-- Local arduino-cli at `$SCRIPT_DIR/bin/arduino-cli` (not in system PATH)
-- Scripts are self-contained and don't rely on environment variables
+- All scripts source `config.sh` for common configuration and helper functions
+- `config.sh` provides:
+  - `SCRIPT_DIR` resolution for absolute path handling
+  - `find_arduino_cli()` - Checks local `$SCRIPT_DIR/bin/arduino-cli` first, then system-wide
+  - `find_serial_port()` - Auto-detects `/dev/ttyUSB0` first, fallback to `/dev/ttyACM0`
+  - Project constants: `SKETCH_PATH`, `BUILD_PATH`, `FQBN`
+- Scripts work from any directory due to absolute path resolution
 
 ### Arduino Code Standards
 - Use `Serial.begin(115200)` for consistency with monitor.sh default
@@ -52,6 +55,7 @@ See `docs/wsl-development.md` for complete USB/IP setup guide.
 ## Key Files
 
 ### Scripts
+- `config.sh` - Common configuration and helper functions (sourced by all scripts)
 - `setup.sh` - Downloads arduino-cli v0.latest, configures ESP32 platform, installs libraries
 - `build.sh` - Compiles to `./build/*.bin` files
 - `upload.sh` - Flashes firmware via serial
@@ -65,6 +69,7 @@ See `docs/wsl-development.md` for complete USB/IP setup guide.
 - `src/version.h` - Firmware version tracking
 
 ### Configuration
+- `config.sh` - Project paths, FQBN, and helper functions
 - `arduino-libraries.txt` - List of required Arduino libraries (auto-installed by setup.sh)
 - `.github/workflows/build.yml` - CI/CD pipeline for automated builds
 
@@ -86,7 +91,7 @@ See `docs/wsl-development.md` for complete USB/IP setup guide.
 ## Common Pitfalls
 
 - **Permission denied on /dev/ttyUSB0**: User not in dialout group or WSL not restarted
-- **arduino-cli not found**: Scripts use local binary; don't add to PATH or use sudo
+- **arduino-cli not found**: Scripts support both local (`./bin/arduino-cli`) and system-wide installations
 - **Upload with sudo fails**: Root user lacks ESP32 core installation; use dialout group instead
 
 ## Copilot Agent Guidelines
@@ -109,7 +114,12 @@ Before implementing significant changes or starting major work, the agent must:
 
 After every significant change, the agent must:
 
-1. **Check if documentation needs updates** by reviewing:
+1. **Verify the changes by building** the code:
+   - Run `./build.sh` to ensure the code compiles successfully
+   - Check for any compilation errors or warnings
+   - Only proceed if the build completes without errors
+
+2. **Check if documentation needs updates** by reviewing:
    - `README.md` - Main project documentation
    - `docs/scripts.md` - Script usage guide
    - `docs/library-management.md` - Library management guide
@@ -117,9 +127,9 @@ After every significant change, the agent must:
    - `.github/copilot-instructions.md` - This file
    - `.github/workflows/build.yml` - CI/CD pipeline
 
-2. **Update existing documentation** if changes affect documented behavior
+3. **Update existing documentation** if changes affect documented behavior
 
-3. **Before creating new documentation files**, ask the user:
+4. **Before creating new documentation files**, ask the user:
    - "Should I create a new doc file for [topic]?"
    - Wait for confirmation before creating new docs
 
@@ -138,3 +148,16 @@ After every significant change, the agent must:
 - Library management changed → Update `docs/library-management.md`
 - Workflow modified → Update `README.md` CI/CD section
 - New requirement added → Update `README.md` prerequisites
+
+### Build Verification
+
+Always verify code changes by building:
+
+```bash
+./build.sh  # Must complete successfully after code changes
+```
+
+If the build fails:
+- Review and fix compilation errors
+- Check library dependencies in `arduino-libraries.txt`
+- Verify Arduino code syntax and ESP32 compatibility

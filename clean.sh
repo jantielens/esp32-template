@@ -5,21 +5,19 @@
 
 set -e
 
-# Get script directory
+# Load common configuration and functions
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/config.sh"
 
-# Configuration
-BUILD_PATH="$SCRIPT_DIR/build"
-
-echo "=== Cleaning ESP32 Build Artifacts ==="
+echo -e "${CYAN}=== Cleaning ESP32 Build Artifacts ===${NC}"
 
 # Remove build directory
 if [ -d "$BUILD_PATH" ]; then
     echo "Removing build directory: $BUILD_PATH"
     rm -rf "$BUILD_PATH"
-    echo "Build directory removed"
+    echo -e "${GREEN}Build directory removed${NC}"
 else
-    echo "Build directory does not exist: $BUILD_PATH"
+    echo -e "${YELLOW}Build directory does not exist: $BUILD_PATH${NC}"
 fi
 
 # Remove arduino-cli cache (optional - uncomment if needed)
@@ -36,7 +34,7 @@ find "$SCRIPT_DIR" -type f -name "*.bak" -delete 2>/dev/null || true
 find "$SCRIPT_DIR" -type f -name "*~" -delete 2>/dev/null || true
 
 echo ""
-echo "=== Clean Complete ==="
+echo -e "${GREEN}=== Clean Complete ===${NC}"
 echo "All build artifacts have been removed"
 echo ""
 echo "To rebuild: ./build.sh"

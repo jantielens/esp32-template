@@ -1,71 +1,52 @@
 #!/bin/bash
 
 # ESP32 Upload Script
-# Uploads the compiled firmware to the ESP32 device
+# Uploads compiled firmware to ESP32 via serial port
 
 set -e
 
-# Get script directory
+# Load common configuration and functions
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/config.sh"
 
-# Configuration
-SKETCH_PATH="$SCRIPT_DIR/src/app/app.ino"
-BUILD_PATH="$SCRIPT_DIR/build"
-FQBN="esp32:esp32:esp32"
-ARDUINO_CLI="$SCRIPT_DIR/bin/arduino-cli"
+# Get arduino-cli path
+ARDUINO_CLI=$(find_arduino_cli)
 
 # Auto-detect port if not specified
 if [ -z "$1" ]; then
-    if [ -e "/dev/ttyUSB0" ]; then
-        PORT="/dev/ttyUSB0"
-        echo "Auto-detected port: $PORT"
-    elif [ -e "/dev/ttyACM0" ]; then
-        PORT="/dev/ttyACM0"
-        echo "Auto-detected port: $PORT"
+    if PORT=$(find_serial_port); then
+        echo -e "${GREEN}Auto-detected port: $PORT${NC}"
     else
-        echo "Error: No serial device found at /dev/ttyUSB0 or /dev/ttyACM0"
-        echo "Please specify port manually: $0 <port>"
+        echo -e "${RED}Error: No serial port detected${NC}"
+        echo "Usage: $0 [PORT]"
+        echo "Example: $0 /dev/ttyUSB0"
         exit 1
     fi
 else
     PORT="$1"
 fi
 
-echo "=== Uploading ESP32 Firmware ==="
-
-# Check if arduino-cli exists in local bin directory
-if [ ! -f "$ARDUINO_CLI" ]; then
-    echo "Error: arduino-cli is not installed at $ARDUINO_CLI"
-    echo "Please run setup.sh first"
-    exit 1
-fi
+echo -e "${CYAN}=== Uploading ESP32 Firmware ===${NC}"
 
 # Check if build directory exists
 if [ ! -d "$BUILD_PATH" ]; then
-    echo "Error: Build directory not found"
+    echo -e "${RED}Error: Build directory not found${NC}"
     echo "Please run build.sh first"
     exit 1
 fi
 
-# Detect connected boards
-echo "Detecting connected boards..."
-"$ARDUINO_CLI" board list
+# Display upload configuration
+echo "Port: $PORT"
+echo "Board: $FQBN"
+echo "Build directory: $BUILD_PATH"
+echo ""
 
 # Upload firmware
-echo ""
-echo "Uploading to port: $PORT"
-echo "Board: $FQBN"
-echo ""
-
 "$ARDUINO_CLI" upload \
     --fqbn "$FQBN" \
     --port "$PORT" \
-    --input-dir "$BUILD_PATH" \
-    "$SKETCH_PATH"
+    --input-dir "$BUILD_PATH"
 
 echo ""
-echo "=== Upload Complete ==="
-echo "Firmware has been uploaded successfully!"
-echo ""
-echo "Usage: $0 [port]"
-echo "Example: $0 /dev/ttyUSB0"
+echo -e "${GREEN}=== Upload Complete ===${NC}"
+echo "Run ./monitor.sh to view serial output"

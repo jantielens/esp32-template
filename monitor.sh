@@ -1,54 +1,41 @@
 #!/bin/bash
 
 # ESP32 Serial Monitor Script
-# Displays serial output from the ESP32 device
+# Connects to ESP32 serial port for real-time output
 
 set -e
 
-# Get script directory
+# Load common configuration and functions
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/config.sh"
 
 # Configuration
 BAUD="${2:-115200}"         # Default baud rate, can be overridden by second argument
-ARDUINO_CLI="$SCRIPT_DIR/bin/arduino-cli"
+
+# Get arduino-cli path
+ARDUINO_CLI=$(find_arduino_cli)
 
 # Auto-detect port if not specified
 if [ -z "$1" ]; then
-    if [ -e "/dev/ttyUSB0" ]; then
-        PORT="/dev/ttyUSB0"
-        echo "Auto-detected port: $PORT"
-    elif [ -e "/dev/ttyACM0" ]; then
-        PORT="/dev/ttyACM0"
-        echo "Auto-detected port: $PORT"
+    if PORT=$(find_serial_port); then
+        echo -e "${GREEN}Auto-detected port: $PORT${NC}"
     else
-        echo "Error: No serial device found at /dev/ttyUSB0 or /dev/ttyACM0"
-        echo "Please specify port manually: $0 <port> [baud_rate]"
+        echo -e "${RED}Error: No serial port detected${NC}"
+        echo "Usage: $0 [PORT] [BAUD]"
+        echo "Example: $0 /dev/ttyUSB0 115200"
         exit 1
     fi
 else
     PORT="$1"
 fi
 
-echo "=== ESP32 Serial Monitor ==="
-
-# Check if arduino-cli exists in local bin directory
-if [ ! -f "$ARDUINO_CLI" ]; then
-    echo "Error: arduino-cli is not installed at $ARDUINO_CLI"
-    echo "Please run setup.sh first"
-    exit 1
-fi
+echo -e "${CYAN}=== ESP32 Serial Monitor ===${NC}"
 
 # Display connection info
 echo "Connecting to: $PORT"
 echo "Baud rate: $BAUD"
-echo ""
-echo "Press Ctrl+C to exit"
-echo "----------------------------------------"
-echo ""
+echo -e "${YELLOW}Press Ctrl+C to exit${NC}"
+echo "---"
 
 # Start serial monitor
-"$ARDUINO_CLI" monitor --port "$PORT" --config baudrate=$BAUD
-
-echo ""
-echo "Usage: $0 [port] [baud_rate]"
-echo "Example: $0 /dev/ttyUSB0 115200"
+"$ARDUINO_CLI" monitor -p "$PORT" -c baudrate="$BAUD"

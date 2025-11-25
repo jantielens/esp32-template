@@ -2,6 +2,21 @@
 
 This project includes several bash scripts to streamline ESP32 development workflow.
 
+## config.sh
+
+**Purpose:** Common configuration and helper functions used by all scripts.
+
+**What it contains:**
+- Project paths (`SKETCH_PATH`, `BUILD_PATH`, `FQBN`)
+- `find_arduino_cli()` - Locates arduino-cli (local or system-wide)
+- `find_serial_port()` - Auto-detects `/dev/ttyUSB0` or `/dev/ttyACM0`
+
+**Usage:** Automatically sourced by other scripts. Do not run directly.
+
+**Note:** This file centralizes common code to avoid duplication across scripts.
+
+---
+
 ## setup.sh
 
 **Purpose:** Install and configure the ESP32 development environment.

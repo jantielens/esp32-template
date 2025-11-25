@@ -5,15 +5,17 @@
 
 set -e
 
+# Load common configuration and functions
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-LIBRARIES_FILE="$SCRIPT_DIR/arduino-libraries.txt"
-ARDUINO_CLI="$SCRIPT_DIR/bin/arduino-cli"
+source "$SCRIPT_DIR/config.sh"
 
-# Colors for output
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-RED='\033[0;31m'
-NC='\033[0m' # No Color
+# Get arduino-cli path
+ARDUINO_CLI=$(find_arduino_cli)
+
+# Configuration file for libraries
+LIBRARIES_FILE="$SCRIPT_DIR/arduino-libraries.txt"
+
+# Colors are already defined in config.sh
 
 show_usage() {
     cat << EOF
@@ -53,7 +55,7 @@ search_library() {
     fi
     
     check_arduino_cli
-    echo "Searching for libraries matching '$keyword'..."
+    echo -e "${CYAN}Searching for libraries matching '$keyword'...${NC}"
     "$ARDUINO_CLI" lib search "$keyword"
 }
 
@@ -76,7 +78,7 @@ add_library() {
     
     # Install the library
     check_arduino_cli
-    echo "Installing library..."
+    echo -e "${CYAN}Installing library...${NC}"
     "$ARDUINO_CLI" lib install "$library"
     echo -e "${GREEN}Library installed successfully${NC}"
 }
@@ -111,7 +113,7 @@ list_libraries() {
         return
     fi
     
-    echo "Configured libraries in $LIBRARIES_FILE:"
+    echo -e "${CYAN}Configured libraries in $LIBRARIES_FILE:${NC}"
     echo ""
     
     local count=0
@@ -123,17 +125,17 @@ list_libraries() {
         
         library=$(echo "$line" | xargs)
         if [ -n "$library" ]; then
-            echo "  - $library"
+            echo -e "  ${GREEN}✓${NC} $library"
             count=$((count + 1))
         fi
     done < "$LIBRARIES_FILE"
     
     if [ $count -eq 0 ]; then
-        echo "  (no libraries configured yet)"
+        echo -e "  ${YELLOW}(no libraries configured yet)${NC}"
     fi
     
     echo ""
-    echo "Total: $count libraries"
+    echo -e "${BLUE}Total: $count libraries${NC}"
 }
 
 install_all() {
@@ -143,7 +145,7 @@ install_all() {
     fi
     
     check_arduino_cli
-    echo "Installing all libraries from $LIBRARIES_FILE..."
+    echo -e "${CYAN}Installing all libraries from $LIBRARIES_FILE...${NC}"
     echo ""
     
     while IFS= read -r line || [ -n "$line" ]; do
@@ -154,7 +156,7 @@ install_all() {
         
         library=$(echo "$line" | xargs)
         if [ -n "$library" ]; then
-            echo "Installing: $library"
+            echo -e "${CYAN}Installing: $library${NC}"
             "$ARDUINO_CLI" lib install "$library" || echo -e "${YELLOW}Warning: Failed to install $library${NC}"
         fi
     done < "$LIBRARIES_FILE"
@@ -165,7 +167,7 @@ install_all() {
 
 show_installed() {
     check_arduino_cli
-    echo "Currently installed libraries:"
+    echo -e "${CYAN}Currently installed libraries:${NC}"
     "$ARDUINO_CLI" lib list
 }
 

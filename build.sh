@@ -5,31 +5,23 @@
 
 set -e
 
-# Get script directory
+# Load common configuration and functions
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/config.sh"
 
-# Configuration
-SKETCH_PATH="$SCRIPT_DIR/src/app/app.ino"
-BUILD_PATH="$SCRIPT_DIR/build"
-FQBN="esp32:esp32:esp32"  # Fully Qualified Board Name for ESP32 Dev Module
-ARDUINO_CLI="$SCRIPT_DIR/bin/arduino-cli"
+# Get arduino-cli path
+ARDUINO_CLI=$(find_arduino_cli)
 
-echo "=== Building ESP32 Firmware ==="
-
-# Check if arduino-cli exists in local bin directory
-if [ ! -f "$ARDUINO_CLI" ]; then
-    echo "Error: arduino-cli is not installed at $ARDUINO_CLI"
-    echo "Please run setup.sh first"
-    exit 1
-fi
+echo -e "${CYAN}=== Building ESP32 Firmware ===${NC}"
 
 # Create build directory if it doesn't exist
 mkdir -p "$BUILD_PATH"
 
 # Compile the sketch
-echo "Compiling sketch: $SKETCH_PATH"
-echo "Board: $FQBN"
-echo "Output directory: $BUILD_PATH"
+echo "Compiling sketch..."
+echo "Sketch:    $SKETCH_PATH"
+echo "Board:     $FQBN"
+echo "Output:    $BUILD_PATH"
 echo ""
 
 "$ARDUINO_CLI" compile \
@@ -38,6 +30,6 @@ echo ""
     "$SKETCH_PATH"
 
 echo ""
-echo "=== Build Complete ==="
+echo -e "${GREEN}=== Build Complete ===${NC}"
 echo "Firmware binary created in: $BUILD_PATH"
 ls -lh "$BUILD_PATH"/*.bin 2>/dev/null || echo "Binary files generated"

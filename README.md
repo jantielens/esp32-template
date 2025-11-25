@@ -35,8 +35,9 @@ cd esp32-template
 ./upload.sh             # Upload to ESP32
 ./monitor.sh            # View serial output
 
-# Or combine upload and monitor:
-./upload.sh && ./monitor.sh
+# Or use convenience scripts:
+./bum.sh                # Build + Upload + Monitor
+./um.sh                 # Upload + Monitor
 ```
 
 ### 3. Start Developing
@@ -60,6 +61,7 @@ esp32-template/
 ├── .github/
 │   └── workflows/
 │       └── build.yml      # CI/CD pipeline
+├── config.sh              # Common configuration
 ├── build.sh               # Compile sketch
 ├── upload.sh              # Upload firmware
 ├── upload-erase.sh        # Erase flash memory
@@ -74,11 +76,14 @@ esp32-template/
 
 | Script | Purpose | Usage |
 |--------|---------|-------|
+| `config.sh` | Common configuration (sourced by scripts) | Sourced automatically |
 | `setup.sh` | Install arduino-cli and ESP32 core | Run once during initial setup |
 | `build.sh` | Compile the Arduino sketch | `./build.sh` |
 | `upload.sh` | Upload firmware to ESP32 | `./upload.sh [port]` |
-| `upload-erase.sh` | Completely erase ESP32 flash | `./upload-erase.sh [port]` |
 | `monitor.sh` | Display serial output | `./monitor.sh [port] [baud]` |
+| `bum.sh` | Build + Upload + Monitor (full cycle) | `./bum.sh` |
+| `um.sh` | Upload + Monitor | `./um.sh [port]` |
+| `upload-erase.sh` | Completely erase ESP32 flash | `./upload-erase.sh [port]` |
 | `clean.sh` | Remove build artifacts | `./clean.sh` |
 | `library.sh` | Manage Arduino libraries | `./library.sh [command]` |
 
